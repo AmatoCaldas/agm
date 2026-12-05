@@ -1,0 +1,64 @@
+# Instâncias de Benchmark — Tema A (Árvore Geradora com Máximo de Folhas)
+
+## Fonte e Versão
+- **Dataset:** *Maximum Leaf Spanning Tree Problem Benchmarks* (A. M. Hosseinmardi e H. Farvaresh)
+- **Repositório / DOI:** `http://dx.doi.org/10.17632/w98s4tvfn8.1` (`https://data.mendeley.com/datasets/w98s4tvfn8/1`)
+- **Versão:** v1 (publicada em 31/03/2021)
+- **Licença:** CC BY 4.0
+- **Data do download local:** 05/12/2026
+- **Artigo e valores de referência (`Max`):** A. M. Hosseinmardi, H. Farvaresh e I. N. Kamalabadi, *A new formulation and algorithm for the maximum leaf spanning tree problem with an application in forest fire detection*, DOI `https://doi.org/10.1080/0305215X.2022.2067151` (Tabelas Suplementares S1 e S2).
+
+## Estrutura do Dataset e Armazenamento
+O pacote completo (`w98s4tvfn8-1.zip`, ~44,4 MB compactado; ~128,2 MB extraído) **não é versionado neste repositório** devido ao tamanho, sendo mantido localmente fora do Git. Apenas o subconjunto selecionado para os experimentos será armazenado em `data/selected/` (quando compatível em tamanho).
+
+Pastas presentes no dataset v1:
+- `Metadata.txt` — 1 arquivo (~0,2 KB), descrevendo o formato das instâncias.
+- `Existing_Instances/` — 41 arquivos (~1,4 MB).
+- `New_Large_Scale_Instances/` — 54 arquivos (~126,8 MB).
+- `Arasbaran_Real_Case/` — 1 arquivo (`Arasbaran_Real_Case.txt`, ~35,5 KB).
+
+## Formato Observado
+Com base em `Metadata.txt` e na inspeção direta de arquivos reais de famílias distintas:
+- **Tipo de grafo:** não direcionado e não ponderado.
+- **Linha 1:** `V: <n>` — número de vértices (`n`).
+- **Linha 2:** `E: <m>` — número de arestas (`m`).
+- **Linha 3:** cabeçalho textual `Edge_Id Vi Vj`.
+- **Linhas `4` até `4 + E - 1`:** uma aresta por linha no formato `<Edge_Id> <Vi> <Vj>`, onde `Edge_Id` segue o padrão `e1`, `e2`, ..., `eE`.
+- **Separador:** múltiplos espaços em branco (alinhamento em colunas).
+- **Pesos:** ausentes (apenas 3 colunas por linha de aresta).
+- **Indexação dos vértices:** **1-indexada** (`1..n`). Na leitura (`load_graph`), os vértices são mapeados internamente para `0..n-1`, preservando a correspondência com os rótulos originais (`índice + 1`).
+
+## Amostras Reais Inspecionadas
+
+### 1. `Existing_Instances/V0030_d10.txt`
+- **Dimensões verificadas:** `V = 30`, `E = 44` (total de 47 linhas; 44 linhas de aresta, `e1` a `e44`; densidade $44 / \binom{30}{2} \approx 0{,}10$).
+- **Vértices:** intervalo `1..30` (30 vértices distintos), 0 laços, 0 arestas duplicadas, 1 componente conexa.
+- **Referência da literatura (`Max`):** `15` (Tabela S1 do material suplementar, pág. 17, `|V| = 30`, `d = 0.1`, coluna `MGA -> Max`).
+- **Primeiras linhas:**
+```text
+V: 30
+E: 44
+Edge_Id Vi Vj
+e1      1  2
+e2      2  3
+e3      2  24
+```
+
+### 2. `New_Large_Scale_Instances/V0300_d05.txt`
+- **Dimensões verificadas:** `V = 300`, `E = 2243` (total de 2246 linhas; 2243 linhas de aresta, `e1` a `e2243`; densidade $2243 / \binom{300}{2} \approx 0{,}05$).
+- **Vértices:** intervalo `1..300` (300 vértices distintos), 0 laços, 0 arestas duplicadas, 1 componente conexa.
+- **Referência da literatura (`Max`):** `262` (Tabela S2 do material suplementar, pág. 18, `|V| = 300`, `d = 0.05`, coluna `MGA -> Max`).
+- **Primeiras linhas:**
+```text
+V: 300
+E: 2243
+Edge_Id Vi  Vj
+e1      12  137
+e2      12  40
+e3      40  200
+```
+
+*(Observação: a instância `Arasbaran_Real_Case/Arasbaran_Real_Case.txt` também foi inspecionada nas linhas iniciais e segue o mesmo formato, com `V: 999` e `E: 2143`.)*
+
+## Seleção de Instâncias
+A lista congelada de instâncias e a correspondência literal com os valores `Max` das tabelas S1/S2 serão registradas em `data/manifest.csv` e `data/selecionadas.txt` antes da bateria final de experimentos.

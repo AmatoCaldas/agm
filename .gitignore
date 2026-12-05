@@ -1,0 +1,18 @@
+# Binários e objetos compilados
+mlst
+*.exe
+*.out
+*.o
+*.obj
+
+# Pacotes compactados e datasets completos
+*.zip
+*.tar.gz
+*.7z
+*.rar
+
+# Arquivos temporários de sistema/editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
