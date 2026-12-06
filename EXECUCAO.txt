@@ -1,0 +1,64 @@
+DCC059 — Trabalho 2 (Tema A: Arvore Geradora com Maximo de Folhas)
+Guia de Compilacao e Execucao em Linux
+
+1. Requisitos
+- Sistema Linux (ou container/WSL com g++ compativel com C++17).
+- Compilador GCC (testado em container Linux gcc:13).
+
+2. Compilacao
+Na raiz do repositorio (agm/), execute:
+
+  g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic src/*.cpp -o mlst
+
+3. Execucao (estado atual — leitura de instancia e CLI)
+Uso minimo passando o arquivo da instancia:
+
+  ./mlst --input <caminho_da_instancia>
+
+Uso com parametros explicitos e semente reproduzivel:
+
+  ./mlst --input <caminho_da_instancia> --algo greedy --alpha 0.0 --iterations 30 --block 30 --seed 101
+
+Parametros aceitos pela CLI:
+- --input <arquivo>     Caminho da instancia no formato V:/E:/Edge_Id Vi Vj (obrigatorio)
+- --algo <modo>         greedy | random | reactive (padrao: greedy)
+- --alpha <valor>       Numero real no intervalo [0, 1] (padrao: 0.0)
+- --iterations <n>      Inteiro positivo (padrao: 30)
+- --block <n>           Inteiro positivo (padrao: 30)
+- --seed <n>            Inteiro nao negativo de 64 bits (padrao: gerado por data/hora)
+- --csv <arquivo>       Caminho para registro em CSV (reservado para a etapa de integracao)
+
+4. Exemplos reais executados em Linux (gcc:13)
+
+Exemplo 1 — Existing_Instances/V0030_d10.txt:
+  ./mlst --input /data/Existing_Instances/V0030_d10.txt --seed 101
+
+Saida verificada:
+  seed=101
+  instancia=/data/Existing_Instances/V0030_d10.txt n=30 m=44 componentes=1 algo=greedy alpha=0 iterations=30 block=30
+  Primeiras arestas lidas:
+  1 2
+  2 3
+  2 24
+  2 25
+  2 30
+
+Exemplo 2 — New_Large_Scale_Instances/V0300_d05.txt:
+  ./mlst --input /data/New_Large_Scale_Instances/V0300_d05.txt --seed 101
+
+Saida verificada:
+  seed=101
+  instancia=/data/New_Large_Scale_Instances/V0300_d05.txt n=300 m=2243 componentes=1 algo=greedy alpha=0 iterations=30 block=30
+  Primeiras arestas lidas:
+  1 254
+  1 291
+  1 38
+  1 98
+  1 197
+
+5. Validacoes de entrada aplicadas
+- Rejeita arquivo inexistente, cabecalhos invalidos, vertices fora de 1..n, lacos, arestas duplicadas, divergencia na contagem de arestas e grafos desconexos.
+- Rejeita parametros desconhecidos, valores ausentes, sufixos nao numericos (ex.: 0.2abc, 30x), alpha fora de [0, 1] (incluindo NaN) e semente negativa.
+
+6. Observacao sobre a etapa atual
+Nesta etapa (leitor e CLI minima), o executavel valida os argumentos, imprime a semente utilizada, carrega e verifica a conectividade do grafo e exibe suas primeiras arestas. As chamadas aos algoritmos construtivo/randomizado/reativo, verificador de solucao e gravacao de results/raw.csv serao adicionadas neste guia apos a integracao dos modulos.
