@@ -50,7 +50,8 @@ São dados ilustrativos, não resultados de instâncias do projeto.
   algoritmos. Para o reativo, P1 precisa adicionar um parâmetro para o
   conjunto, por exemplo --alphas 0.2,0.5,0.8. P1 também fará impressão da
   melhor árvore, verificação e CSV.
-- Nenhuma mensagem foi enviada ao grupo e nenhum push foi feito.
+- Branch p3-random-reactive publicada no repositório do grupo em
+  06/12/2026 pelo login fadel-elias. Nenhuma mensagem foi enviada ao grupo.
 
 ## Repasse preparado para P1
 
@@ -78,4 +79,4 @@ por referência; adicionar entrada do conjunto de alphas na CLI.
   mesmo contêiner. O link final de src/*.cpp continua pendente:
   falta a definição de construct de P2.
 - Integração de árvores reais com P2/P4: pendente nesta atualização.
-- Contrato local ainda não combinado com P1.
+- Contrato publicado para revisão; ainda não combinado com P1.
