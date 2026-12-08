@@ -1,0 +1,94 @@
+% Seção de verificação (P4). Fragmento para colar no Overleaf.
+% Sem código-fonte, conforme a especificação. Resultados conferidos com
+% tests/test_verify.cpp (17/17 casos) no commit indicado no PR #1.
+
+\section{Verificação das soluções}
+
+\subsection{Verificador implementado}
+
+O verificador é um módulo separado dos algoritmos: recebe o grafo lido da
+instância e uma solução (lista de arestas e número de folhas declarado) e
+responde \emph{aprovada} ou \emph{rejeitada}, informando o motivo. Ele não
+chama a construção gulosa nem qualquer rotina dos métodos randomizados e
+consulta diretamente as listas de adjacência do grafo original, de modo que um
+erro nos algoritmos não possa aprovar a si próprio.
+
+As checagens são feitas na ordem abaixo; a primeira que falha define o motivo
+da rejeição:
+\begin{enumerate}
+  \item o grafo tem $n \geq 1$ vértices e o número de folhas foi informado;
+  \item cada aresta da solução tem extremos válidos, não é laço, existe no grafo
+        original e não se repete (em nenhuma das duas orientações);
+  \item as arestas não formam ciclo (estrutura de conjuntos disjuntos, DSU);
+  \item todo vértice aparece em pelo menos uma aresta (para $n \geq 2$);
+  \item a solução tem uma única componente conexa;
+  \item a solução tem exatamente $n-1$ arestas;
+  \item o número de folhas é recalculado a partir dos graus \emph{na árvore}
+        (vértices de grau~1) e comparado ao valor declarado.
+\end{enumerate}
+
+O ciclo é testado antes da cobertura e da contagem de arestas: uma solução com
+$n-1$ arestas que contém um ciclo necessariamente deixa algum vértice de fora,
+e testar a cobertura primeiro esconderia a causa real. Como um grafo acíclico e
+conexo com $n$ vértices tem exatamente $n-1$ arestas, a checagem~6 é uma
+garantia adicional. No caso $n=1$, a única árvore geradora não tem arestas e o
+vértice tem grau~0; portanto, o número de folhas é~0.
+
+\subsection{Instâncias pequenas com ótimo conhecido}
+
+Para $n \geq 3$, nenhuma árvore geradora tem mais que $n-1$ folhas: se todos
+os $n$ vértices tivessem grau~1, a soma dos graus seria $n$, mas em uma árvore
+ela vale $2(n-1)$, o que só ocorre para $n=2$. Esse limite justifica os ótimos
+da Tabela~\ref{tab:casos-pequenos}. Os rótulos seguem a numeração $1..n$ dos
+arquivos de instância.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Instâncias pequenas construídas pelo grupo e ótimo obtido à mão}
+\label{tab:casos-pequenos}
+\begin{tabular}{llcl}
+\hline
+Instância & Arestas do grafo & Ótimo & Justificativa \\
+\hline
+G1: caminho $P_4$ & 1--2, 2--3, 3--4 & 2 & o grafo já é árvore; é a única geradora \\
+G2: estrela $K_{1,4}$ & 1--2, 1--3, 1--4, 1--5 & 4 & o grafo já é árvore; $4 = n-1$ \\
+G3: ciclo com corda & 1--2, 2--3, 3--4, 4--1, 1--3 & 3 & estrela em 1 é geradora; $3 = n-1$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Testes do verificador}
+
+O verificador aprovou as três soluções ótimas acima, uma árvore válida porém
+não ótima em G3 (caminho 2--1--4--3, com 2 folhas), a mesma estrela de G3 com
+as arestas em orientação invertida e o caso $n=1$. Em seguida, foram
+construídas soluções inválidas em G3, cada uma rejeitada com o motivo
+esperado (Tabela~\ref{tab:casos-invalidos}).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Soluções inválidas e motivo de rejeição informado pelo verificador}
+\label{tab:casos-invalidos}
+\begin{tabular}{lll}
+\hline
+Erro introduzido & Arestas da solução & Motivo informado \\
+\hline
+Aresta inexistente & 1--2, 1--3, 2--4 & aresta (2,4) não existe no grafo \\
+Ciclo & 1--2, 2--3, 1--3, 3--4 & aresta (1,3) fecha um ciclo \\
+Vértice faltante & 1--2, 2--3 & vértice 4 não está na árvore \\
+Desconexa & 1--2, 3--4 & 2 componentes \\
+Folhas erradas & estrela em 1, declarando 2 & declarado 2, recalculado 3 \\
+Aresta repetida & 1--2, 2--1, 1--3 & aresta (2,1) já apareceu \\
+Laço & 1--1, 1--2, 1--3 & aresta (1,1) é um laço \\
+Índice fora do intervalo & 1--2, 1--3, 1--5 & extremo fora de 1..4 \\
+\hline
+\end{tabular}
+\end{table}
+
+Na bateria de experimentos, toda melhor solução usada nas tabelas de
+resultados foi submetida ao verificador; linhas não aprovadas não entram na
+agregação.
+% ^ Confirmar esta frase quando o raw.csv final existir: o aggregate.py
+%   rejeita automaticamente qualquer linha com verified != 1.
