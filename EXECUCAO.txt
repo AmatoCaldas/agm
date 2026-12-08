@@ -5,6 +5,7 @@ Guia de Compilacao e Execucao em Linux
 - Sistema Linux (ou container/WSL com g++ compativel com C++17).
 - Compilador GCC (testado em container Linux gcc:13).
 - Python 3 (para execucao do agregador scripts/aggregate.py).
+- As quatro instancias selecionadas ja estao em data/selected/.
 
 2. Compilacao
 Na raiz do repositorio (agm/), execute:
@@ -24,9 +25,9 @@ Parametros aceitos pela CLI:
 
 Exemplos de chamada (guloso, randomizado e reativo):
 
-  ./mlst --input /data/Existing_Instances/V0030_d10.txt --algo greedy --seed 101
-  ./mlst --input /data/Existing_Instances/V0030_d10.txt --algo random --alpha 0.2 --iterations 30 --seed 101
-  ./mlst --input /data/Existing_Instances/V0030_d10.txt --algo reactive --alphas 0.2,0.5,0.8 --iterations 300 --block 30 --seed 101 --csv results/raw.csv
+  ./mlst --input data/selected/Existing_Instances/V0030_d10.txt --algo greedy --seed 101
+  ./mlst --input data/selected/Existing_Instances/V0030_d10.txt --algo random --alpha 0.2 --iterations 30 --seed 101
+  ./mlst --input data/selected/Existing_Instances/V0030_d10.txt --algo reactive --alphas 0.2,0.5,0.8 --iterations 300 --block 30 --seed 101
 
 4. Exemplos reais verificados em Linux (gcc:13)
 
@@ -47,9 +48,9 @@ Instancia New_Large_Scale_Instances/V0300_d05.txt (n=300, m=2243):
 5. Execucao da bateria de experimentos (10 sementes por configuracao)
 Com o binario ./mlst compilado e o dataset extraido em <pasta_dataset>:
 
-  bash scripts/run_batch.sh data/selecionadas.txt <pasta_dataset> results/raw.csv ./mlst
+  bash scripts/run_batch.sh data/selecionadas.txt data/selected results/raw.csv ./mlst
 
-O script executa 10 sementes distintas (101 a 110) para greedy, random (alpha in {0.2, 0.5, 0.8}, 30 construcoes) e reactive (alphas=0.2,0.5,0.8, 300 construcoes, bloco 30), verificando cada melhor arvore antes de registrar em results/raw.csv.
+O script sobrescreve results/raw.csv e executa 10 sementes distintas (101 a 110) para greedy, random (alpha in {0.2, 0.5, 0.8}, 30 construcoes) e reactive (alphas=0.2,0.5,0.8, 300 construcoes, bloco 30), verificando cada melhor arvore antes de registrar em results/raw.csv.
 
 6. Agregacao e auditoria dos resultados
 Apos a bateria, gere results/summary.csv com:

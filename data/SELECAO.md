@@ -1,8 +1,9 @@
 # Critério de seleção de instâncias (P4)
 
-Escrito **antes** da bateria final e antes de olhar a qualidade obtida pelos
-métodos. A lista congelada vai em `data/selecionadas.txt`; cada nome precisa ter
-linha em `data/manifest.csv`.
+O critério inicial do P4 foi publicado no commit `c493b47`, após a primeira
+bateria de duas instâncias (`82ed8a4`). A ampliação para quatro instâncias
+foi registrada no commit `a942108`, antes da nova bateria. A lista atual está
+em `data/selecionadas.txt`; cada nome tem linha em `data/manifest.csv`.
 
 ## Regras
 
@@ -44,12 +45,14 @@ O suplemento original passou a estar disponível pelo DOI
 instâncias da lista congelada foram confirmados diretamente: 15 na Tabela S1
 e 262 na Tabela S2, ambos na coluna `MGA / Max`.
 
-A bateria registrada em `results/raw.csv` contém apenas as duas instâncias
-listadas acima. Portanto, a meta interna de 4 a 6 instâncias e de três
+A primeira bateria, preservada no histórico do commit `82ed8a4`, continha
+apenas as duas instâncias listadas acima. Portanto, naquele momento a meta
+interna de 4 a 6 instâncias e de três
 tamanhos diferentes não foi atingida. O enunciado do trabalho não fixa um
 número mínimo de instâncias. Não foram acrescentadas instâncias depois de
 conhecidos os resultados da bateria; o relatório deve declarar o escopo
-efetivo e limitar as conclusões comparativas a essas duas instâncias.
+efetivo daquele piloto e limitar suas conclusões comparativas a essas duas
+instâncias. O CSV atual registra a bateria ampliada descrita abaixo.
 
 ## Protocolo de ampliação definido antes da nova bateria (08/12/2026)
 
@@ -81,3 +84,13 @@ randomizadas, 300 reativas e bloco 30. O arquivo `results/raw.csv` anterior
 será substituído por uma bateria única, e `summary.csv` e as tabelas serão
 regenerados a partir dela. Nenhuma instância será removida em função da
 qualidade obtida.
+
+## Bateria ampliada executada (08/12/2026)
+
+As quatro instâncias pré-registradas para a ampliação foram executadas com
+10 sementes por configuração. O CSV contém 200 linhas aprovadas pelo
+verificador: 50 por instância. As 20 configurações agregadas e as cinco
+tabelas derivadas estão em `results/summary.csv` e `report/tabelas.tex`.
+A análise do relatório deve distinguir a seleção inicial de duas instâncias
+da ampliação posterior, sem afirmar que as quatro foram escolhidas antes
+de qualquer resultado.

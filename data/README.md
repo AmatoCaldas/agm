@@ -9,7 +9,7 @@
 - **Artigo e valores de referência (`Max`):** A. M. Hosseinmardi, H. Farvaresh e I. N. Kamalabadi, *A new formulation and algorithm for the maximum leaf spanning tree problem with an application in forest fire detection*, DOI `https://doi.org/10.1080/0305215X.2022.2067151` (Tabelas Suplementares S1 e S2). Suplemento publicado pela editora: `https://doi.org/10.6084/m9.figshare.20072181.v1` (arquivo `geno_a_2067151_sm4380.pdf`).
 
 ## Estrutura do Dataset e Armazenamento
-O pacote completo (`w98s4tvfn8-1.zip`, ~44,4 MB compactado; ~128,2 MB extraído) **não é versionado neste repositório** devido ao tamanho, sendo mantido localmente fora do Git. Apenas o subconjunto selecionado para os experimentos será armazenado em `data/selected/` (quando compatível em tamanho).
+O pacote completo (`w98s4tvfn8-1.zip`, ~44,4 MB compactado; ~128,2 MB extraído) **não é versionado neste repositório** devido ao tamanho. As quatro instâncias selecionadas estão em `data/selected/` para permitir compilação e execução imediatas após o clone. Os arquivos conservam os nomes, conteúdos e licenciamento CC BY 4.0 da versão 1 do Mendeley Data.
 
 Pastas presentes no dataset v1:
 - `Metadata.txt` — 1 arquivo (~0,2 KB), descrevendo o formato das instâncias.
@@ -61,4 +61,11 @@ e3      40  200
 *(Observação: a instância `Arasbaran_Real_Case/Arasbaran_Real_Case.txt` também foi inspecionada nas linhas iniciais e segue o mesmo formato, com `V: 999` e `E: 2143`.)*
 
 ## Seleção de Instâncias
-A lista congelada de instâncias está em `data/selecionadas.txt`, e a correspondência literal com os valores `Max` das tabelas S1/S2 está em `data/manifest.csv`.
+A lista ampliada de instâncias está em `data/selecionadas.txt`, e a correspondência literal com os valores `Max` das tabelas S1/S2 está em `data/manifest.csv`. A ampliação posterior à primeira bateria está documentada em `data/SELECAO.md`.
+
+| Arquivo em `data/selected/` | V | E | Max do MGA | Tabela | SHA-256 do arquivo oficial |
+| --- | ---: | ---: | ---: | --- | --- |
+| `Existing_Instances/V0030_d10.txt` | 30 | 44 | 15 | S1, p. 17, `d=0.1` | `04eb13c4804ce8ab5e8bb3c08ffc27d41f64d0bdd315ba875d6dcc3725b81aa9` |
+| `Existing_Instances/V0070_d20.txt` | 70 | 483 | 62 | S1, p. 17, `d=0.2` | `8d818f42e89074d6a588d35a0099bda62b5bec94924bf2d0185e460dde051b1d` |
+| `New_Large_Scale_Instances/V0300_d05.txt` | 300 | 2243 | 262 | S2, p. 18, `d=0.05` | `9cb5b6cdc973621bc2e974018db865c8ac59a90954bffd76c2c993766d64cb83` |
+| `New_Large_Scale_Instances/V0400_d10.txt` | 400 | 7980 | 377 | S2, p. 18, `d=0.1` | `a17983811137432fcc04c6752473197faf5a36672f973b54a9c8335f77b89717` |
