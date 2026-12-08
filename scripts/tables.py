@@ -56,19 +56,29 @@ def build_table(rows, field, caption, label, with_literature):
     instances = sorted({r["instance"] for r in rows})
     cell = {(r["instance"], column_key(r)): r[field] for r in rows}
     max_lit = {r["instance"]: r["max_lit"] for r in rows}
+    best_value = {}
+    for inst in instances:
+        values = [float(r[field]) for r in rows if r["instance"] == inst]
+        best_value[inst] = (max(values) if field in ("best", "mean")
+                            else min(values))
 
     header = ["Inst\\^ancia"] + (["Literatura (Max)"] if with_literature else [])
     header += [column_label(c) for c in columns]
     spec = "l" + "r" * (len(header) - 1)
     lines = [
-        "\\begin{table}[htbp]", "\\centering", "\\small",
+        "\\begin{table}[H]", "\\centering", "\\footnotesize",
+        "\\setlength{\\tabcolsep}{3pt}",
         f"\\caption{{{caption}}}", f"\\label{{{label}}}",
         f"\\begin{{tabular}}{{{spec}}}", "\\hline",
         " & ".join(header) + " \\\\", "\\hline",
     ]
     for inst in instances:
         values = [tex_escape(inst)] + ([max_lit[inst]] if with_literature else [])
-        values += [cell.get((inst, c), "--") for c in columns]
+        for col in columns:
+            value = cell.get((inst, col), "--")
+            if value != "--" and float(value) == best_value[inst]:
+                value = f"\\textbf{{{value}}}"
+            values.append(value)
         lines.append(" & ".join(values) + " \\\\")
     lines += ["\\hline", "\\end{tabular}", "\\end{table}", ""]
     return "\n".join(lines)

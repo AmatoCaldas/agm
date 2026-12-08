@@ -1,0 +1,361 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage[linesnumbered,ruled,vlined]{algorithm2e}
+\geometry{margin=2.5cm}
+\setlength{\parskip}{0.25\baselineskip}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black}
+\SetKwInput{KwIn}{Entrada}
+\SetKwInput{KwOut}{Saída}
+\SetKw{KwRet}{retorne}
+
+\title{Universidade Federal de Juiz de Fora\\DCC059 -- Teoria dos Grafos\\[5cm]
+  {\Huge\bfseries Árvore Geradora com Máximo de Folhas}\\[5cm]}
+\author{Elias José Fádel Vieira -- 202476020\\
+Matheus de Freitas Furtado -- 202476029\\
+Lucas Faria Guimarães Reis -- 202476027\\
+João Vitor Amato Caldas Tavares -- 202376032}
+\date{Dezembro de 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\newpage
+\tableofcontents
+\newpage
+
+\section{Introdução}
+Uma árvore geradora conecta todos os vértices de um grafo sem formar ciclos.
+Neste trabalho, o interesse não está no peso das arestas, mas no número de
+vértices que ficam nas extremidades da árvore. Maximizar essas folhas é útil,
+por exemplo, quando os vértices internos devem formar uma estrutura de
+comunicação e os demais podem atuar como terminais de uma rede de sensores
+\cite{hosseinmardi2023}. O problema é NP-difícil; por isso, avaliamos
+heurísticas construtivas que produzem soluções viáveis em tempo curto.
+
+Implementamos em C++17 um construtor guloso, sua versão randomizada e uma
+versão randomizada reativa, além de leitor de instâncias, interface de linha de
+comando e verificador independente. Executamos cada configuração dez vezes
+em quatro instâncias da literatura \cite{mendeley2021}, com sementes distintas,
+e comparamos o número de folhas com a coluna \emph{MGA/Max} das tabelas
+suplementares do artigo \cite{suplemento2022}. A Seção~\ref{sec:problema}
+formaliza o problema; a Seção~\ref{sec:algoritmos} descreve os métodos; a
+Seção~\ref{sec:experimentos} apresenta verificação e resultados; as
+Seções~\ref{sec:ia} e \ref{sec:conclusoes} tratam do uso de IA e das conclusões.
+
+\section{Descrição do problema}\label{sec:problema}
+Seja $G=(V,E)$ um grafo não direcionado, conexo e sem pesos. Uma solução
+viável é uma árvore geradora $T=(V,E_T)$, com $E_T\subseteq E$, conexa,
+acíclica e $|E_T|=|V|-1$. O objetivo é
+\begin{equation}\label{eq:objetivo}
+\max_{T\text{ árvore geradora de }G} L(T),\qquad
+L(T)=\sum_{v\in V}\mathbf{1}\!\left[\deg_T(v)=1\right].
+\end{equation}
+O grau é medido na árvore obtida, não no grafo de entrada. Assim, as folhas
+são os vértices de grau um em $T$. Para a instância degenerada $|V|=1$,
+adotamos $L(T)=0$; o programa e o verificador tratam esse caso explicitamente.
+Os algoritmos de árvore geradora mínima, como Prim e Kruskal, otimizam pesos
+de arestas e não resolvem diretamente o objetivo de~\eqref{eq:objetivo}.
+
+\section{Algoritmos implementados}\label{sec:algoritmos}
+O grafo é representado por listas de adjacência. Os arquivos de entrada têm
+linhas iniciais \texttt{V:} e \texttt{E:}, seguidas de arestas com rótulos de
+vértices a partir de 1. O leitor converte esses rótulos para índices internos
+a partir de 0 e rejeita laços, duplicatas, índices inválidos, contagem
+incompatível ou grafo desconexo. Cada execução utiliza um gerador
+\texttt{mt19937\_64}, inicializado uma única vez com uma semente fornecida
+ou obtida do relógio; a semente é impressa para reprodução.
+
+\subsection{Construção gulosa}\label{sec:guloso}
+O construtor começa pelo vértice de maior grau em $G$; em empate, usa o menor
+rótulo. Seja $S$ o conjunto já inserido na árvore e $d_T(v)$ o grau atual de
+$v$. Para cada $v\in S$ com vizinho fora de $S$, calculamos
+\begin{equation}\label{eq:score}
+c(v)=|N_G(v)\setminus S|-\mathbf{1}[d_T(v)=1].
+\end{equation}
+A primeira parcela conta as folhas potenciais que surgem ao expandir $v$;
+a segunda desconta a folha perdida caso $v$ já tenha grau um. A lista de
+candidatos (LC) é ordenada por $c(v)$ decrescente e, em empate, pelo menor
+rótulo. O guloso escolhe o primeiro candidato e liga a ele todos os seus
+vizinhos ainda fora de $S$, em ordem crescente de rótulo. Cada vértice entra
+uma única vez; ao fim, as folhas são contadas pelos graus na árvore completa.
+
+\begin{algorithm}[htbp]
+\caption{Construção de uma árvore geradora}\label{alg:construcao}
+\KwIn{grafo conexo $G$, parâmetro $\alpha\in[0,1]$, gerador $R$}
+\KwOut{árvore $T$ e número de folhas $L(T)$}
+$r\leftarrow$ vértice de maior grau em $G$ (menor rótulo no empate)\;
+$S\leftarrow\{r\}$; $E_T\leftarrow\varnothing$\;
+\While{$|S|<|V|$}{
+  $LC\leftarrow$ vértices $v\in S$ com $N_G(v)\setminus S\ne\varnothing$,
+  ordenados por~\eqref{eq:score} decrescente e rótulo crescente\;
+  $k\leftarrow\max\{1,\lceil\alpha |LC|\rceil\}$\;
+  $v\leftarrow$ candidato sorteado uniformemente entre os $k$ primeiros de $LC$
+  (se $k=1$, escolha determinística)\;
+  \ForEach{$u\in N_G(v)\setminus S$, em ordem crescente}{
+    $E_T\leftarrow E_T\cup\{\{v,u\}\}$; $S\leftarrow S\cup\{u\}$\;
+  }
+}
+\KwRet{$(V,E_T)$ e a contagem dos vértices de grau um em $(V,E_T)$}\;
+\end{algorithm}
+
+Como cada aresta adicionada alcança um vértice novo e $G$ é conexo, a
+construção termina com todos os vértices, sem ciclos e com $|V|-1$ arestas.
+O critério é local: uma escolha que cria muitas folhas agora pode impedir uma
+solução melhor depois. Essa limitação motiva a randomização.
+
+\subsection{Guloso randomizado}
+No Algoritmo~\ref{alg:construcao}, $\alpha=0$ produz a escolha gulosa.
+Para $\alpha>0$, a lista restrita de candidatos (LRC) contém os primeiros
+$k=\max\{1,\lceil\alpha |LC|\rceil\}$ elementos. O sorteio uniforme na LRC
+permite explorar escolhas alternativas sem abandonar totalmente o critério
+guloso. Em uma execução, repetimos a construção $N=30$ vezes com o mesmo
+$\alpha$ e com o gerador avançando continuamente. Guardamos a primeira árvore
+que alcança o melhor valor; empates não a substituem.
+
+\begin{algorithm}[htbp]
+\caption{Guloso randomizado}\label{alg:random}
+\KwIn{$G$, $\alpha$, número de construções $N\geq30$, gerador $R$}
+\KwOut{melhor árvore, melhor valor e média interna}
+$T^*\leftarrow\varnothing$; $s\leftarrow0$\;
+\For{$t\leftarrow1$ \KwTo $N$}{
+  $T\leftarrow\mathrm{Construir}(G,\alpha,R)$; $s\leftarrow s+L(T)$\;
+  \If{$T^*=\varnothing$ ou $L(T)>L(T^*)$}{$T^*\leftarrow T$\;}
+}
+\KwRet{$T^*$, $L(T^*)$, $s/N$}\;
+\end{algorithm}
+Essa média interna é a média das 30 árvores de uma execução. Nas tabelas
+experimentais, usamos outra estatística: a média dos \emph{melhores valores}
+das dez execuções independentes.
+
+\subsection{Guloso randomizado reativo}
+O método reativo emprega $A=\{0{,}2;0{,}5;0{,}8\}$. Começa com probabilidade
+$1/3$ para cada $\alpha$ e faz uma construção de aquecimento por valor,
+incluída no total $N=300$. Depois, sorteia $\alpha$ conforme as
+probabilidades vigentes. Ao final de cada bloco de $B=30$ construções,
+exceto o último, atualiza as probabilidades. Se $M_i$ é a média cumulativa
+das folhas obtidas com $\alpha_i$ e $F$ é o melhor valor encontrado até então,
+empregamos $\delta=1$ e
+\begin{equation}\label{eq:prob}
+q_i=(M_i/F)^\delta,\qquad p_i=q_i/\sum_{j}q_j.
+\end{equation}
+Se $F=0$, as probabilidades permanecem uniformes. Assim, valores que
+produziram mais folhas em média passam a ser escolhidos com maior frequência,
+sem descartar os demais.
+
+\begin{algorithm}[htbp]
+\caption{Guloso randomizado reativo}\label{alg:reativo}
+\KwIn{$G$, conjunto $A$, $N\geq300$, bloco $30\leq B\leq50$, gerador $R$}
+\KwOut{melhor árvore, melhor valor, média interna e $\alpha$ da melhor árvore}
+$p_i\leftarrow1/|A|$; $s_i\leftarrow0$; $n_i\leftarrow0$ para cada $\alpha_i\in A$\;
+$T^*\leftarrow\varnothing$; $s\leftarrow0$\;
+\For{$t\leftarrow1$ \KwTo $N$}{
+  $i\leftarrow t$ se $t\leq|A|$; caso contrário, sorteie $i$ segundo $p$\;
+  $T\leftarrow\mathrm{Construir}(G,\alpha_i,R)$\;
+  $s_i\leftarrow s_i+L(T)$; $n_i\leftarrow n_i+1$; $s\leftarrow s+L(T)$\;
+  \If{$T^*=\varnothing$ ou $L(T)>L(T^*)$}{$T^*\leftarrow T$; $i^*\leftarrow i$\;}
+  \If{$t$ é múltiplo de $B$ e $t<N$}{
+    $M_i\leftarrow s_i/n_i$ para cada $i$; $F\leftarrow L(T^*)$\;
+    atualize $p$ pela~\eqref{eq:prob} ou use probabilidades uniformes se $F=0$\;
+  }
+}
+\KwRet{$T^*$, $L(T^*)$, $s/N$ e $\alpha_{i^*}$}\;
+\end{algorithm}
+O método mantém a primeira solução em caso de empate. O $\alpha$ devolvido
+é o que gerou essa árvore, não necessariamente o de maior média ao final.
+
+\section{Experimentos computacionais}\label{sec:experimentos}
+\subsection{Instâncias e critérios de seleção}
+As instâncias vêm da versão 1 do conjunto \emph{Maximum Leaf Spanning Tree
+Problem Benchmarks} \cite{mendeley2021}. O pacote usa grafos não ponderados
+em duas famílias: instâncias existentes e novas instâncias maiores. Cada
+arquivo selecionado foi conferido com o hash SHA-256 divulgado pela fonte,
+e os valores da coluna Literatura foram lidos na coluna \emph{MGA/Max} das
+Tabelas S1 e S2 do suplemento \cite{suplemento2022}.
+
+\begin{table}[htbp]\centering\small
+\caption{Instâncias selecionadas e referência publicada}\label{tab:instancias}
+\begin{tabular}{lrrcr}\toprule
+Instância & $|V|$ & $|E|$ & Densidade & Literatura (Max)\\\midrule
+V0030\_d10 & 30 & 44 & 0,10 & 15\\
+V0070\_d20 & 70 & 483 & 0,20 & 62\\
+V0300\_d05 & 300 & 2243 & 0,05 & 262\\
+V0400\_d10 & 400 & 7980 & 0,10 & 377\\\bottomrule
+\end{tabular}
+\end{table}
+
+A seleção começou com V0030\_d10 e V0300\_d05. Depois da primeira bateria,
+o grupo ampliou a amostra com V0070\_d20 e V0400\_d10, escolhidas para
+acrescentar tamanhos, densidades e uma instância de cada família, antes de
+executá-las. A ampliação foi registrada no repositório antes da nova bateria.
+Não apresentamos as quatro como se tivessem sido escolhidas antes de qualquer
+resultado. O conjunto final tem quatro tamanhos e três densidades; permite
+comparações descritivas, mas não sustenta generalização estatística para toda
+a família de benchmarks.
+
+\subsection{Ambiente e parâmetros}
+A bateria publicada foi executada em Windows 11 Pro, processador Intel Core
+i7-12700H, compilador MSYS2 UCRT64 GCC 16.1.0, padrão C++17. A compilação,
+os testes e a bateria também passaram em Linux no workflow do repositório.
+Todos os métodos usaram as mesmas sementes 101 a 110 em cada instância.
+O guloso fez uma construção por execução; o randomizado fez 30 para cada
+$\alpha\in A$; o reativo fez 300, com blocos de 30. Os valores de $A$ cobrem
+uma LRC mais restrita, intermediária e mais ampla. Essas escolhas atendem aos
+mínimos do enunciado e foram mantidas em todas as instâncias.
+
+O tempo foi medido em segundos com relógio monotônico, apenas durante o
+algoritmo. Leitura da instância, verificação e escrita do CSV ficaram fora
+desse intervalo. Cada linha do CSV contém instância, método, parâmetros,
+semente, tempo, melhor valor e aprovação do verificador. Na agregação, o
+melhor é o máximo entre as dez execuções; a média é a média dos dez melhores
+valores individuais; o tempo é a média dos dez tempos individuais. As 200
+execuções da bateria final foram aprovadas.
+
+\subsection{Verificação da implementação}\label{sec:verificacao}
+O verificador é separado dos três algoritmos. Ele recebe o grafo e uma
+solução e confere, nessa ordem: índices e arestas do grafo original; ausência
+de laços, duplicatas e ciclos; cobertura de todos os vértices; conectividade;
+$|V|-1$ arestas; e igualdade entre a quantidade declarada de folhas e a
+contagem independente dos vértices de grau um na árvore. Uma solução
+rejeitada não entra nas tabelas. Os testes automatizados cobrem 17 casos do
+verificador, inclusive erros introduzidos de propósito.
+
+Para testar também os algoritmos, construímos o caminho $P_5$ e a estrela
+$K_{1,4}$, mostrados na Figura~\ref{fig:pequenos}. Ambos já são árvores;
+logo, são suas únicas árvores geradoras. O ótimo é, respectivamente, 2 e 4
+folhas. Os três métodos retornaram esses valores e passaram pelo verificador.
+Testamos ainda um ciclo de quatro vértices com a corda $1$--$3$: a estrela
+centrada em 1 é geradora e tem $3=|V|-1$ folhas, portanto é ótima.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[every node/.style={circle,draw,minimum size=6mm},scale=0.8]
+\foreach \x/\n in {0/1,1.3/2,2.6/3,3.9/4,5.2/5}
+  \node (p\n) at (\x,0) {\n};
+\draw (p1)--(p2)--(p3)--(p4)--(p5);
+\node[draw=none] at (2.6,-0.8) {$P_5$: 2 folhas};
+\node (s1) at (8.5,0) {1};
+\node (s2) at (7.2,1.3) {2};
+\node (s3) at (9.8,1.3) {3};
+\node (s4) at (7.2,-1.3) {4};
+\node (s5) at (9.8,-1.3) {5};
+\draw (s1)--(s2) (s1)--(s3) (s1)--(s4) (s1)--(s5);
+\node[draw=none] at (8.5,-2.0) {$K_{1,4}$: 4 folhas};
+\end{tikzpicture}
+\caption{Instâncias pequenas criadas para conferir os ótimos à mão.}
+\label{fig:pequenos}
+\end{figure}
+
+O Quadro~\ref{tab:trace} mostra o guloso passo a passo em $P_5$.
+O vértice inicial é 2: os vértices 2, 3 e 4 têm grau 2 no grafo e o
+desempate favorece o menor rótulo. A LC aparece como $(v,c(v))$ antes de
+cada expansão. Ao fim, os graus na árvore são $(1,2,2,2,1)$ e $L(T)=2$.
+
+\begin{table}[htbp]\centering\small
+\caption{Execução manual do guloso no caminho $P_5$}\label{tab:trace}
+\begin{tabular}{clcl}\toprule
+Passo & LC (vértice, escore) & Escolhido & Arestas acrescentadas\\\midrule
+1 & $(2,2)$ & 2 & $(2,1)$ e $(2,3)$\\
+2 & $(3,0)$ & 3 & $(3,4)$\\
+3 & $(4,0)$ & 4 & $(4,5)$\\\bottomrule
+\end{tabular}
+\end{table}
+
+Como teste negativo, o verificador rejeitou, entre outros casos, aresta
+ausente no grafo, ciclo, vértice faltante, aresta repetida, laço e valor de
+folhas declarado incorretamente. As três soluções experimentais que ficaram
+acima da referência publicada foram auditadas separadamente: suas árvores
+contêm somente arestas da instância, são conexas e acíclicas, têm $|V|-1$
+arestas e contagens independentes de 265, 263 e 380 folhas. Essas
+testemunhas e seus hashes estão no repositório.
+
+\subsection{Resultados obtidos}\label{sec:resultados}
+As Tabelas~\ref{tab:melhor} e \ref{tab:media} trazem os valores originais:
+melhor número de folhas entre dez execuções e média dos dez melhores valores
+individuais. A coluna Literatura usa o \emph{Max} do MGA publicado no
+suplemento, não a coluna EVFF. Em cada linha, o melhor método (inclusive
+empates) está em negrito. Para maximização, calculamos os desvios das
+Tabelas~\ref{tab:desvio-melhor} e \ref{tab:desvio-media} por
+\begin{equation}\label{eq:desvio}
+D(z)=100\,\frac{\mathrm{Max}-z}{\mathrm{Max}}\,\%.
+\end{equation}
+Valor positivo indica resultado pior que a referência, zero indica empate e
+valor negativo indica resultado melhor que o \emph{Max} publicado. A
+Tabela~\ref{tab:tempo} mostra o tempo médio das dez execuções, em segundos.
+
+\input{tabelas.tex}
+
+Em V0030\_d10 todos os métodos atingiram 15 folhas, sem desvio. Em
+V0070\_d20, guloso e reativo atingiram 62 em todas as execuções, enquanto
+$\alpha=0{,}2$ chegou a 62 apenas em parte delas (média 61,60).
+Nas duas instâncias maiores, o guloso teve o maior valor e a maior média:
+265 folhas em V0300\_d05 e 380 em V0400\_d10. O randomizado perdeu
+qualidade quando a LRC ficou mais ampla: em ambas, $\alpha=0{,}2$ superou
+$0{,}5$ e $0{,}8$ tanto no melhor quanto na média. O reativo melhorou o
+randomizado $\alpha=0{,}2$ nas instâncias grandes: em V0300\_d05, sua
+média foi 261,80 contra 260,70; em V0400\_d10, 375,50 contra 374,90.
+Ainda assim, não superou o guloso nesses casos.
+
+Os três desvios negativos da Tabela~\ref{tab:desvio-melhor} foram
+conferidos com as árvores produzidas: guloso em V0300\_d05 (265 contra
+262; $-1{,}15\%$), reativo na mesma instância (263; $-0{,}38\%$) e
+guloso em V0400\_d10 (380 contra 377; $-0{,}80\%$). São melhorias
+\emph{sobre o valor MGA publicado}, não provas de otimalidade nem afirmações
+sobre todos os resultados posteriores da literatura. O valor 263 da coluna
+EVFF/LB na linha de V0300\_d05 pertence a outro método e não foi usado como
+referência para~\eqref{eq:desvio}.
+
+A Tabela~\ref{tab:desvio-media} evidencia estabilidade do guloso, que é
+determinístico e mantém o mesmo valor nas dez sementes. O reativo igualou a
+referência em média nas instâncias pequenas e ficou próximo dela nas grandes
+(0,08\% e 0,40\%). Já $\alpha=0{,}8$ apresentou os maiores desvios médios
+nas três instâncias em que houve diferença de qualidade. A Tabela~\ref{tab:tempo}
+mostra o custo das repetições: o reativo levou em média 0,1461 s em
+V0300\_d05 e 0,2684 s em V0400\_d10, contra 0,0122 s e 0,0233 s do
+randomizado com $\alpha=0{,}2$. O guloso foi o mais rápido, com uma única
+construção. Esses tempos incluem apenas o algoritmo e se referem ao
+computador descrito na Seção~\ref{sec:experimentos}; diferenças entre
+instâncias não isolam o efeito do tamanho, pois densidade e estrutura
+também variam.
+
+\section{Uso de ferramentas de inteligência artificial}\label{sec:ia}
+Ferramentas de IA foram utilizadas como apoio à consulta de conceitos e
+requisitos, à elaboração e revisão de trechos da implementação e deste texto,
+e à preparação e interpretação de testes. O grupo manteve a responsabilidade
+pelas decisões e pelo conteúdo entregue. A corretude foi conferida por
+compilação e execução em Linux, testes com ótimos conhecidos à mão,
+verificador independente, conferência de hashes e valores da fonte original,
+reprodução das 200 execuções e auditoria adicional das árvores que superaram
+o valor de referência. Os resultados e as afirmações do relatório foram
+comparados com os arquivos do repositório e com o suplemento do artigo.
+
+\section{Conclusões}\label{sec:conclusoes}
+O projeto produziu três heurísticas para árvores geradoras com máximo de
+folhas, com leitura de instâncias, parâmetros e sementes reproduzíveis,
+verificação independente e registro dos experimentos. Nas quatro instâncias
+selecionadas, o guloso foi o mais rápido e alcançou a maior média; o reativo
+foi o melhor método randomizado nas duas instâncias grandes, mas exigiu mais
+tempo. Os casos acima do \emph{Max} publicado foram validados como árvores
+viáveis, sem que isso estabeleça a solução ótima.
+
+As principais dificuldades foram casar cada instância com a coluna correta
+das tabelas suplementares, distinguir a média interna das construções da
+média das dez execuções e auditar desvios negativos sem confundir melhoria
+heurística com prova de otimalidade. A seleção foi ampliada após um primeiro
+piloto de duas instâncias e registrada antes da segunda bateria; o conjunto
+final de quatro ainda é pequeno para conclusões gerais. Trabalhos futuros
+podem ampliar a amostra por critérios prévios, estudar outros valores de
+$\alpha$ e $\delta$, e comparar as heurísticas em mais ambientes e grafos.
+
+\newpage
+\bibliographystyle{plain}
+\bibliography{bibliografia}
+\end{document}

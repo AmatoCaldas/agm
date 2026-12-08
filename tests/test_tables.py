@@ -27,17 +27,17 @@ class TablesTest(unittest.TestCase):
         self.assertEqual(header,
                          "Inst\\^ancia & Literatura (Max) & Guloso & Rand. $\\alpha=0.2$ "
                          "& Rand. $\\alpha=0.5$ & Reativo \\\\")
-        self.assertIn("G\\_1 & 20 & 16 & 17 & 18 & 19 \\\\", tex)
-        self.assertIn("H & 20 & 9 & -- & -- & -- \\\\", tex)
+        self.assertIn("G\\_1 & 20 & 16 & 17 & 18 & \\textbf{19} \\\\", tex)
+        self.assertIn("H & 20 & \\textbf{9} & -- & -- & -- \\\\", tex)
 
     def test_deviation_table_has_no_literature_column(self):
         tex = tables.build_table([row("G", "greedy", "", "16", dev="20.00")],
                                  "dev_best_pct", "c", "l", False)
-        self.assertIn("G & 20.00 \\\\", tex)
+        self.assertIn("G & \\textbf{20.00} \\\\", tex)
         self.assertNotIn("Literatura", tex)
 
     def test_build_all_emits_five_tables(self):
-        self.assertEqual(tables.build_all([row("G", "greedy", "", "16")]).count("\\begin{table}"), 5)
+        self.assertEqual(tables.build_all([row("G", "greedy", "", "16")]).count("\\begin{table}[H]"), 5)
 
 
 if __name__ == "__main__":
