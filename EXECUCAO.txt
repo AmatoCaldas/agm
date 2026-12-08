@@ -4,61 +4,59 @@ Guia de Compilacao e Execucao em Linux
 1. Requisitos
 - Sistema Linux (ou container/WSL com g++ compativel com C++17).
 - Compilador GCC (testado em container Linux gcc:13).
+- Python 3 (para execucao do agregador scripts/aggregate.py).
 
 2. Compilacao
 Na raiz do repositorio (agm/), execute:
 
   g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic src/*.cpp -o mlst
 
-3. Execucao (estado atual — leitura de instancia e CLI)
-Uso minimo passando o arquivo da instancia:
-
-  ./mlst --input <caminho_da_instancia>
-
-Uso com parametros explicitos e semente reproduzivel:
-
-  ./mlst --input <caminho_da_instancia> --algo greedy --alpha 0.0 --iterations 30 --block 30 --seed 101
-
+3. Execucao individual
 Parametros aceitos pela CLI:
-- --input <arquivo>     Caminho da instancia no formato V:/E:/Edge_Id Vi Vj (obrigatorio)
-- --algo <modo>         greedy | random | reactive (padrao: greedy)
-- --alpha <valor>       Numero real no intervalo [0, 1] (padrao: 0.0)
-- --iterations <n>      Inteiro positivo (padrao: 30)
-- --block <n>           Inteiro positivo (padrao: 30)
-- --seed <n>            Inteiro nao negativo de 64 bits (padrao: gerado por data/hora)
-- --csv <arquivo>       Caminho para registro em CSV (reservado para a etapa de integracao)
+- --input <arquivo>       Caminho da instancia no formato V:/E:/Edge_Id Vi Vj (obrigatorio)
+- --algo <modo>           greedy | random | reactive (padrao: greedy)
+- --alpha <valor>         Numero real em [0, 1] para random (padrao: 0.0)
+- --alphas <lista>        Lista separada por virgula para reactive (padrao: 0.2,0.5,0.8)
+- --iterations <n>        Construcoes por execucao (padrao: 1 greedy, >=30 random, >=300 reactive)
+- --block <n>             Tamanho do bloco para reactive em [30, 50] (padrao: 30)
+- --seed <n>              Inteiro nao negativo de 64 bits (padrao: gerado por data/hora)
+- --csv <arquivo>         Caminho para gravar uma linha por execucao em CSV
 
-4. Exemplos reais executados em Linux (gcc:13)
+Exemplos de chamada (guloso, randomizado e reativo):
 
-Exemplo 1 — Existing_Instances/V0030_d10.txt:
-  ./mlst --input /data/Existing_Instances/V0030_d10.txt --seed 101
+  ./mlst --input /data/Existing_Instances/V0030_d10.txt --algo greedy --seed 101
+  ./mlst --input /data/Existing_Instances/V0030_d10.txt --algo random --alpha 0.2 --iterations 30 --seed 101
+  ./mlst --input /data/Existing_Instances/V0030_d10.txt --algo reactive --alphas 0.2,0.5,0.8 --iterations 300 --block 30 --seed 101 --csv results/raw.csv
 
-Saida verificada:
-  seed=101
-  instancia=/data/Existing_Instances/V0030_d10.txt n=30 m=44 componentes=1 algo=greedy alpha=0 iterations=30 block=30
-  Primeiras arestas lidas:
-  1 2
-  2 3
-  2 24
-  2 25
-  2 30
+4. Exemplos reais verificados em Linux (gcc:13)
 
-Exemplo 2 — New_Large_Scale_Instances/V0300_d05.txt:
-  ./mlst --input /data/New_Large_Scale_Instances/V0300_d05.txt --seed 101
+Instancia Existing_Instances/V0030_d10.txt (n=30, m=44):
+  ./mlst --input /data/Existing_Instances/V0030_d10.txt --algo greedy --seed 101
+  -> instancia=/data/Existing_Instances/V0030_d10.txt n=30 m=44 algo=greedy alpha=0 iterations=1 block=- seed=101 best_leaves=15 mean_inner_leaves=15.0000 seconds=0.000007 verified=aprovado
 
-Saida verificada:
-  seed=101
-  instancia=/data/New_Large_Scale_Instances/V0300_d05.txt n=300 m=2243 componentes=1 algo=greedy alpha=0 iterations=30 block=30
-  Primeiras arestas lidas:
-  1 254
-  1 291
-  1 38
-  1 98
-  1 197
+  ./mlst --input /data/Existing_Instances/V0030_d10.txt --algo random --alpha 0.2 --iterations 30 --seed 101
+  -> instancia=/data/Existing_Instances/V0030_d10.txt n=30 m=44 algo=random alpha=0.2 iterations=30 block=- seed=101 best_leaves=15 mean_inner_leaves=15.0000 seconds=0.000107 verified=aprovado
 
-5. Validacoes de entrada aplicadas
-- Rejeita arquivo inexistente, cabecalhos invalidos, vertices fora de 1..n, lacos, arestas duplicadas, divergencia na contagem de arestas e grafos desconexos.
-- Rejeita parametros desconhecidos, valores ausentes, sufixos nao numericos (ex.: 0.2abc, 30x), alpha fora de [0, 1] (incluindo NaN) e semente negativa.
+  ./mlst --input /data/Existing_Instances/V0030_d10.txt --algo reactive --alphas 0.2,0.5,0.8 --iterations 300 --block 30 --seed 101
+  -> instancia=/data/Existing_Instances/V0030_d10.txt n=30 m=44 algo=reactive alphas=0.2,0.5,0.8 iterations=300 block=30 seed=101 best_leaves=15 mean_inner_leaves=14.1000 best_alpha=0.2 seconds=0.001153 verified=aprovado
 
-6. Observacao sobre a etapa atual
-Nesta etapa (leitor e CLI minima), o executavel valida os argumentos, imprime a semente utilizada, carrega e verifica a conectividade do grafo e exibe suas primeiras arestas. As chamadas aos algoritmos construtivo/randomizado/reativo, verificador de solucao e gravacao de results/raw.csv serao adicionadas neste guia apos a integracao dos modulos.
+Instancia New_Large_Scale_Instances/V0300_d05.txt (n=300, m=2243):
+  ./mlst --input /data/New_Large_Scale_Instances/V0300_d05.txt --algo reactive --alphas 0.2,0.5,0.8 --iterations 300 --block 30 --seed 101
+  -> instancia=/data/New_Large_Scale_Instances/V0300_d05.txt n=300 m=2243 algo=reactive alphas=0.2,0.5,0.8 iterations=300 block=30 seed=101 best_leaves=262 mean_inner_leaves=250.2567 best_alpha=0.2 seconds=0.153570 verified=aprovado
+
+5. Execucao da bateria de experimentos (10 sementes por configuracao)
+Com o binario ./mlst compilado e o dataset extraido em <pasta_dataset>:
+
+  bash scripts/run_batch.sh data/selecionadas.txt <pasta_dataset> results/raw.csv ./mlst
+
+O script executa 10 sementes distintas (101 a 110) para greedy, random (alpha in {0.2, 0.5, 0.8}, 30 construcoes) e reactive (alphas=0.2,0.5,0.8, 300 construcoes, bloco 30), verificando cada melhor arvore antes de registrar em results/raw.csv.
+
+6. Agregacao e auditoria dos resultados
+Apos a bateria, gere results/summary.csv com:
+
+  python3 scripts/aggregate.py --raw results/raw.csv --manifest data/manifest.csv --out results/summary.csv --runs 10
+
+7. Validacoes aplicadas
+- Entrada: rejeita arquivo inexistente, cabecalhos invalidos, vertices fora de 1..n, lacos, arestas duplicadas, divergencia na contagem de arestas e grafos desconexos.
+- CLI: rejeita parametros desconhecidos, sufixos nao numericos, alpha fora de [0, 1], alphas repetidos ou vazios, iterations < 30 (random) ou < 300 (reactive), block fora de [30, 50] (reactive) e seed negativa.
+- Solucao: toda melhor arvore gerada passa pelo verificador independente (src/verify.cpp); em caso de rejeicao o programa retorna codigo de saida 1.
