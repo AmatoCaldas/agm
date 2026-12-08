@@ -21,6 +21,12 @@ jobs:
           ./test_algorithms
           ./test_verify
           python3 -m unittest discover -s tests -p 'test_*.py'
+      - name: Testar os tres algoritmos em grafos de otimo conhecido
+        run: |
+          for algo in greedy random reactive; do
+            ./mlst --input tests/fixtures/path5.txt --algo "$algo" --seed 101 | grep -q 'best_leaves=2.*verified=aprovado'
+            ./mlst --input tests/fixtures/star5.txt --algo "$algo" --seed 101 | grep -q 'best_leaves=4.*verified=aprovado'
+          done
       - name: Reproduzir bateria com as instancias versionadas
         run: |
           bash scripts/run_batch.sh data/selecionadas.txt data/selected /tmp/agm-raw.csv ./mlst
