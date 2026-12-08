@@ -36,3 +36,17 @@ S1/S2 completas não estão no repositório.
 ## Exclusões
 
 _(registrar aqui: instância, motivo, data)_
+
+## Estado após a bateria (08/12/2026)
+
+O suplemento original passou a estar disponível pelo DOI
+`https://doi.org/10.6084/m9.figshare.20072181.v1`. Os valores Max das duas
+instâncias da lista congelada foram confirmados diretamente: 15 na Tabela S1
+e 262 na Tabela S2, ambos na coluna `MGA / Max`.
+
+A bateria registrada em `results/raw.csv` contém apenas as duas instâncias
+listadas acima. Portanto, a meta interna de 4 a 6 instâncias e de três
+tamanhos diferentes não foi atingida. O enunciado do trabalho não fixa um
+número mínimo de instâncias. Não foram acrescentadas instâncias depois de
+conhecidos os resultados da bateria; o relatório deve declarar o escopo
+efetivo e limitar as conclusões comparativas a essas duas instâncias.
