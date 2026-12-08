@@ -25,16 +25,24 @@ class TablesTest(unittest.TestCase):
         tex = tables.build_table(rows, "best", "c", "l", True)
         header = next(line for line in tex.splitlines() if line.startswith("Inst"))
         self.assertEqual(header,
-                         "Inst\\^ancia & Literatura (Max) & Guloso & Rand. $\\alpha=0.2$ "
-                         "& Rand. $\\alpha=0.5$ & Reativo \\\\")
+                         "Inst\\^ancia & Literatura (Max) & Guloso & Rand. $\\alpha=0,2$ "
+                         "& Rand. $\\alpha=0,5$ & Reativo \\\\")
         self.assertIn("G\\_1 & 20 & 16 & 17 & 18 & \\textbf{19} \\\\", tex)
         self.assertIn("H & 20 & \\textbf{9} & -- & -- & -- \\\\", tex)
 
     def test_deviation_table_has_no_literature_column(self):
         tex = tables.build_table([row("G", "greedy", "", "16", dev="20.00")],
                                  "dev_best_pct", "c", "l", False)
-        self.assertIn("G & \\textbf{20.00} \\\\", tex)
+        self.assertIn("G & \\textbf{20,00} \\\\", tex)
         self.assertNotIn("Literatura", tex)
+
+    def test_decimal_comma_is_only_for_display(self):
+        sample = row("G", "random", "0.2", "16", mean="15.50", secs="0.1250")
+        tex = tables.build_table([sample], "mean", "c", "l", True)
+        self.assertIn("Rand. $\\alpha=0,2$", tex)
+        self.assertIn("\\textbf{15,50}", tex)
+        self.assertEqual(sample["alpha"], "0.2")
+        self.assertEqual(sample["mean"], "15.50")
 
     def test_build_all_emits_five_tables(self):
         self.assertEqual(tables.build_all([row("G", "greedy", "", "16")]).count("\\begin{table}[H]"), 5)

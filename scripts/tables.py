@@ -43,8 +43,13 @@ def column_label(key):
     _, algo, _, alpha, _, _ = key
     label = ALGO_LABEL.get(algo, algo.replace("_", "\\_"))
     if algo == "random" and alpha:
-        return f"{label} $\\alpha={alpha}$"
+        return f"{label} $\\alpha={format_decimal(alpha)}$"
     return label
+
+
+def format_decimal(value):
+    """Usa virgula apenas na apresentacao; o CSV permanece numerico."""
+    return value.replace(".", ",")
 
 
 def tex_escape(text):
@@ -77,7 +82,9 @@ def build_table(rows, field, caption, label, with_literature):
         for col in columns:
             value = cell.get((inst, col), "--")
             if value != "--" and float(value) == best_value[inst]:
-                value = f"\\textbf{{{value}}}"
+                value = f"\\textbf{{{format_decimal(value)}}}"
+            elif value != "--":
+                value = format_decimal(value)
             values.append(value)
         lines.append(" & ".join(values) + " \\\\")
     lines += ["\\hline", "\\end{tabular}", "\\end{table}", ""]

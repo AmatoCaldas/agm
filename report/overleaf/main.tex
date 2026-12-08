@@ -17,6 +17,12 @@
 \SetKwInput{KwIn}{Entrada}
 \SetKwInput{KwOut}{Saída}
 \SetKw{KwRet}{retorne}
+\SetKw{KwTo}{até}
+\SetAlgorithmName{Algoritmo}{algoritmo}{Lista de Algoritmos}
+\SetKwFor{While}{enquanto}{faça}{fim}
+\SetKwFor{For}{para}{faça}{fim}
+\SetKwFor{ForEach}{para cada}{faça}{fim}
+\SetKwIF{If}{ElseIf}{Else}{se}{então}{senão se}{senão}{fim}
 
 \title{Universidade Federal de Juiz de Fora\\DCC059 -- Teoria dos Grafos\\[5cm]
   {\Huge\bfseries Árvore Geradora com Máximo de Folhas}\\[5cm]}
@@ -254,7 +260,7 @@ centrada em 1 é geradora e tem $3=|V|-1$ folhas, portanto é ótima.
 \label{fig:pequenos}
 \end{figure}
 
-O Quadro~\ref{tab:trace} mostra o guloso passo a passo em $P_5$.
+A Tabela~\ref{tab:trace} mostra o guloso passo a passo em $P_5$.
 O vértice inicial é 2: os vértices 2, 3 e 4 têm grau 2 no grafo e o
 desempate favorece o menor rótulo. A LC aparece como $(v,c(v))$ antes de
 cada expansão. Ao fim, os graus na árvore são $(1,2,2,2,1)$ e $L(T)=2$.
@@ -289,7 +295,8 @@ D(z)=100\,\frac{\mathrm{Max}-z}{\mathrm{Max}}\,\%.
 \end{equation}
 Valor positivo indica resultado pior que a referência, zero indica empate e
 valor negativo indica resultado melhor que o \emph{Max} publicado. A
-Tabela~\ref{tab:tempo} mostra o tempo médio das dez execuções, em segundos.
+Tabela~\ref{tab:tempo} mostra o tempo médio das dez execuções, em segundos;
+o valor $0{,}0000$ decorre do arredondamento a quatro casas decimais.
 
 \input{tabelas.tex}
 
