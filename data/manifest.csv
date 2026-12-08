@@ -1,3 +1,5 @@
 instance,file,family,n,m,max_leaves,source,notes
 V0030_d10,Existing_Instances/V0030_d10.txt,Existing_Instances,30,44,15,"Tabela S1, pag. 17, |V|=30 d=0.1, MGA->Max","Max confirmado no suplemento da editora em 08/12/2026; DOI 10.6084/m9.figshare.20072181.v1"
+V0070_d20,Existing_Instances/V0070_d20.txt,Existing_Instances,70,483,62,"Tabela S1, pag. 17, |V|=70 d=0.2, MGA->Max","Ampliacao objetiva registrada antes da nova bateria em 08/12/2026; SHA-256 8d818f42e89074d6a588d35a0099bda62b5bec94924bf2d0185e460dde051b1d"
 V0300_d05,New_Large_Scale_Instances/V0300_d05.txt,New_Large_Scale_Instances,300,2243,262,"Tabela S2, pag. 18, |V|=300 d=0.05, MGA->Max","Max confirmado no suplemento da editora em 08/12/2026; EVFF->LB=263 e nao e a coluna de referencia"
+V0400_d10,New_Large_Scale_Instances/V0400_d10.txt,New_Large_Scale_Instances,400,7980,377,"Tabela S2, pag. 18, |V|=400 d=0.1, MGA->Max","Ampliacao objetiva registrada antes da nova bateria em 08/12/2026; SHA-256 a17983811137432fcc04c6752473197faf5a36672f973b54a9c8335f77b89717"

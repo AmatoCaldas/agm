@@ -50,3 +50,34 @@ tamanhos diferentes não foi atingida. O enunciado do trabalho não fixa um
 número mínimo de instâncias. Não foram acrescentadas instâncias depois de
 conhecidos os resultados da bateria; o relatório deve declarar o escopo
 efetivo e limitar as conclusões comparativas a essas duas instâncias.
+
+## Protocolo de ampliação definido antes da nova bateria (08/12/2026)
+
+A primeira bateria de duas instâncias já havia sido executada e examinada.
+Esta ampliação é posterior a ela e não será descrita como seleção anterior
+a todos os resultados. Para completar a meta interna sem escolher com base
+na qualidade observada, foram selecionadas **antes da nova bateria**:
+
+- `Existing_Instances/V0070_d20.txt`: acrescenta um tamanho intermediário e
+  densidade 0,20 à família pequena; Tabela S1, pág. 17, linha `|V|=70`,
+  `d=0.2`, `MGA / Max=62`.
+- `New_Large_Scale_Instances/V0400_d10.txt`: acrescenta um tamanho maior e
+  densidade 0,10 à família grande; Tabela S2, pág. 18, linha `|V|=400`,
+  `d=0.1`, `MGA / Max=377`.
+
+Os dois arquivos foram baixados diretamente da versão 1 do Mendeley Data e
+seus SHA-256 conferidos com o metadado da fonte. O parser independente leu,
+respectivamente, `(n,m)=(70,483)` e `(400,7980)`; ambos são conexos, sem
+laços nem arestas repetidas. A seleção ampliada tem quatro tamanhos e três
+densidades, cobrindo as duas famílias. A estimativa de tempo usa a bateria
+anterior de 300 vértices (reativo de 300 construções em cerca de 0,16 s por
+semente) e as dimensões dos novos grafos. Mesmo com crescimento de custo
+para 400 vértices e 7980 arestas, as 10 execuções cabem na janela disponível;
+o tempo real será registrado no CSV.
+
+A nova bateria executará novamente **as quatro instâncias** no mesmo ambiente,
+com as mesmas sementes 101–110, `alpha={0.2,0.5,0.8}`, 30 construções
+randomizadas, 300 reativas e bloco 30. O arquivo `results/raw.csv` anterior
+será substituído por uma bateria única, e `summary.csv` e as tabelas serão
+regenerados a partir dela. Nenhuma instância será removida em função da
+qualidade obtida.
