@@ -6,7 +6,7 @@
 - **Versão:** v1 (publicada em 31/03/2021)
 - **Licença:** CC BY 4.0
 - **Data do download local:** 05/12/2026
-- **Artigo e valores de referência (`Max`):** A. M. Hosseinmardi, H. Farvaresh e I. N. Kamalabadi, *A new formulation and algorithm for the maximum leaf spanning tree problem with an application in forest fire detection*, DOI `https://doi.org/10.1080/0305215X.2022.2067151` (Tabelas Suplementares S1 e S2).
+- **Artigo e valores de referência (`Max`):** A. M. Hosseinmardi, H. Farvaresh e I. N. Kamalabadi, *A new formulation and algorithm for the maximum leaf spanning tree problem with an application in forest fire detection*, DOI `https://doi.org/10.1080/0305215X.2022.2067151` (Tabelas Suplementares S1 e S2). Suplemento publicado pela editora: `https://doi.org/10.6084/m9.figshare.20072181.v1` (arquivo `geno_a_2067151_sm4380.pdf`).
 
 ## Estrutura do Dataset e Armazenamento
 O pacote completo (`w98s4tvfn8-1.zip`, ~44,4 MB compactado; ~128,2 MB extraído) **não é versionado neste repositório** devido ao tamanho, sendo mantido localmente fora do Git. Apenas o subconjunto selecionado para os experimentos será armazenado em `data/selected/` (quando compatível em tamanho).
@@ -47,7 +47,7 @@ e3      2  24
 ### 2. `New_Large_Scale_Instances/V0300_d05.txt`
 - **Dimensões verificadas:** `V = 300`, `E = 2243` (total de 2246 linhas; 2243 linhas de aresta, `e1` a `e2243`; densidade $2243 / \binom{300}{2} \approx 0{,}05$).
 - **Vértices:** intervalo `1..300` (300 vértices distintos), 0 laços, 0 arestas duplicadas, 1 componente conexa.
-- **Referência da literatura (`Max`):** `262` (Tabela S2 do material suplementar, pág. 18, `|V| = 300`, `d = 0.05`, coluna `MGA -> Max`).
+- **Referência da literatura (`Max`):** `262` (Tabela S2 do material suplementar, pág. 18, `|V| = 300`, `d = 0.05`, coluna `MGA -> Max`; conferido diretamente no suplemento em 08/12/2026). A coluna `EVFF -> LB` da mesma linha contém `263` e não é o `Max` do MGA.
 - **Primeiras linhas:**
 ```text
 V: 300
@@ -61,4 +61,4 @@ e3      40  200
 *(Observação: a instância `Arasbaran_Real_Case/Arasbaran_Real_Case.txt` também foi inspecionada nas linhas iniciais e segue o mesmo formato, com `V: 999` e `E: 2143`.)*
 
 ## Seleção de Instâncias
-A lista congelada de instâncias e a correspondência literal com os valores `Max` das tabelas S1/S2 serão registradas em `data/manifest.csv` e `data/selecionadas.txt` antes da bateria final de experimentos.
+A lista congelada de instâncias está em `data/selecionadas.txt`, e a correspondência literal com os valores `Max` das tabelas S1/S2 está em `data/manifest.csv`.
